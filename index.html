@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HR Tech SaaS BI Dashboard (SME B2B)</title>
+
+  <!-- Chart.js (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#101a2f;
+      --panel2:#0f1930;
+      --text:#e8eefc;
+      --muted:#a9b6d6;
+      --border:rgba(255,255,255,.10);
+      --good:#44d7b6;
+      --warn:#ffcc66;
+      --bad:#ff6b6b;
+      --accent:#7aa2ff;
+      --accent2:#b089ff;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background:
+        radial-gradient(1200px 600px at 20% -20%, rgba(122,162,255,.25), transparent 55%),
+        radial-gradient(900px 500px at 100% 10%, rgba(176,137,255,.18), transparent 50%),
+        radial-gradient(800px 500px at 20% 120%, rgba(68,215,182,.12), transparent 55%),
+        var(--bg);
+      color:var(--text);
+    }
+
+    header{
+      padding:24px 20px 12px;
+      max-width:1200px;
+      margin:0 auto;
+    }
+
+    .toprow{
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      width:44px;height:44px;border-radius:12px;
+      background: linear-gradient(135deg, rgba(122,162,255,1), rgba(176,137,255,1));
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:after{
+      content:"";
+      position:absolute; inset:-20% -20%;
+      background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.35), transparent 55%);
+      transform: rotate(18deg);
+    }
+    h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.2px;
+    }
+    .subtitle{
+      margin:3px 0 0;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .filters{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      background: rgba(16,26,47,.65);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      padding:10px 10px;
+      box-shadow: var(--shadow);
+    }
+    .filter{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      padding:6px 8px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .filter label{
+      font-size:12px;
+      color:var(--muted);
+      white-space:nowrap;
+    }
+    .filter input, .filter select{
+      background: rgba(8,12,22,.65);
+      color: var(--text);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:10px;
+      padding:7px 10px;
+      font-size:12px;
+      outline:none;
+      min-width: 145px;
+    }
+    .filter select{ min-width: 180px; }
+    .btn{
+      cursor:pointer;
+      border:none;
+      border-radius: 12px;
+      padding:9px 12px;
+      font-size:12px;
+      color:var(--text);
+      background: linear-gradient(135deg, rgba(122,162,255,.95), rgba(176,137,255,.9));
+      box-shadow: var(--shadow);
+    }
+    .btn.secondary{
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow:none;
+    }
+
+    main{
+      max-width:1200px;
+      margin:0 auto;
+      padding: 6px 20px 28px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+
+    .card{
+      background: rgba(16,26,47,.72);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:14px;
+      min-height: 120px;
+      position:relative;
+      overflow:hidden;
+    }
+    .card:before{
+      content:"";
+      position:absolute;
+      inset: 0;
+      background: radial-gradient(800px 300px at 20% 0%, rgba(122,162,255,.12), transparent 55%);
+      pointer-events:none;
+    }
+    .card h2{
+      margin:0 0 10px;
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing:.2px;
+    }
+    .card small{
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .metric-row{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:flex-end;
+    }
+    .metric{
+      flex:1 1 140px;
+      padding:10px 10px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .metric .k{
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .metric .v{
+      font-size: 18px;
+      font-weight: 750;
+      letter-spacing: .2px;
+      line-height: 1.15;
+    }
+    .metric .delta{
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+    .pill{
+      font-family: var(--mono);
+      font-size: 10px;
+      padding:2px 6px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+    }
+    .pill.good{ color: var(--good); border-color: rgba(68,215,182,.35); background: rgba(68,215,182,.08); }
+    .pill.bad{ color: var(--bad); border-color: rgba(255,107,107,.35); background: rgba(255,107,107,.08); }
+    .pill.warn{ color: var(--warn); border-color: rgba(255,204,102,.35); background: rgba(255,204,102,.08); }
+
+    .span-12{ grid-column: span 12; }
+    .span-8{ grid-column: span 8; }
+    .span-6{ grid-column: span 6; }
+    .span-4{ grid-column: span 4; }
+    .span-3{ grid-column: span 3; }
+
+    canvas{ width:100% !important; height: 260px !important; }
+    .tall canvas{ height: 320px !important; }
+
+    .table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      overflow:hidden;
+      border-radius: 12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(8,12,22,.35);
+    }
+    .table th, .table td{
+      text-align:left;
+      padding:10px 10px;
+      font-size:12px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      vertical-align:top;
+    }
+    .table th{
+      color: var(--muted);
+      font-weight: 600;
+      background: rgba(255,255,255,.04);
+    }
+    .table tr:last-child td{ border-bottom:none; }
+    .right{ text-align:right; }
+    .muted{ color: var(--muted); }
+
+    .footer-note{
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+      padding-top: 2px;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding: 4px 8px;
+      border-radius:999px;
+      font-size: 11px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      white-space:nowrap;
+    }
+    .dot{
+      width:8px;height:8px;border-radius:50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(122,162,255,.15);
+    }
+
+    @media (max-width: 980px){
+      .span-8, .span-6, .span-4, .span-3{ grid-column: span 12; }
+      canvas{ height: 260px !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="toprow">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>BI Dashboard — HR Tech B2B SaaS SME</h1>
+          <p class="subtitle">
+            Example company: “PulseHR” — employee lifecycle suite (ATS-lite, onboarding, performance reviews, HR analytics) sold to SMEs & mid-market.
+          </p>
+        </div>
+      </div>
+
+      <div class="filters" role="region" aria-label="Interactive filters">
+        <div class="filter">
+          <label for="start">Start</label>
+          <input type="month" id="start"/>
+        </div>
+        <div class="filter">
+          <label for="end">End</label>
+          <input type="month" id="end"/>
+        </div>
+        <div class="filter">
+          <label for="segment">Segment</label>
+          <select id="segment"></select>
+        </div>
+        <button class="btn" id="apply">Apply</button>
+        <button class="btn secondary" id="reset">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- KPI strip -->
+    <section class="grid">
+      <div class="card span-12">
+        <h2>Executive Snapshot</h2>
+        <div class="metric-row" id="kpiRow"></div>
+        <div class="footer-note" id="contextNote"></div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card span-8 tall">
+        <h2>Revenue Metrics</h2>
+        <small>MRR trend + New vs. Churned revenue</small>
+        <div style="margin-top:10px">
+          <canvas id="revChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card span-4">
+        <h2>Customer Health</h2>
+        <small>NRR, churn, and NPS trend</small>
+        <div style="margin-top:10px">
+          <canvas id="healthChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card span-6">
+        <h2>Operational Efficiency</h2>
+        <small>Burn rate, runway, and revenue per employee</small>
+        <div style="margin-top:10px">
+          <canvas id="opsChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card span-6">
+        <h2>Pipeline & Forecasting</h2>
+        <small>Funnel, win rates, and weighted pipeline</small>
+        <div style="margin-top:10px">
+          <canvas id="pipeChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card span-12">
+        <h2>Weighted Pipeline Detail</h2>
+        <small>Deals currently open in the selected period (synthetic demo data)</small>
+        <div style="margin-top:10px; overflow:auto;">
+          <table class="table" id="pipelineTable" aria-label="pipeline table">
+            <thead>
+              <tr>
+                <th>Deal</th>
+                <th>Segment</th>
+                <th>Stage</th>
+                <th class="right">Amount</th>
+                <th class="right">Probability</th>
+                <th class="right">Weighted</th>
+                <th>Close month</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="footer-note" id="pipeNote"></div>
+      </div>
+    </section>
+  </main>
+
+<script>
+/**
+ * PulseHR (demo) — B2B SaaS HR Tech SME
+ * Segments:
+ * - Startup (20–200 employees)
+ * - SMB (200–1,000)
+ * - Mid-Market (1,000–5,000)
+ *
+ * Dashboard includes:
+ * - Revenue: MRR, ARR, New vs. churned revenue
+ * - Customer health: NRR, churn, NPS trend
+ * - Ops: burn rate, runway, revenue per employee
+ * - Pipeline: funnel, win rate, weighted pipeline
+ * - Interactive filters: date range & segment
+ *
+ * NOTE: All data is synthetic and generated in-browser.
+ */
+
+(function(){
+  // ---------- Utilities ----------
+  const fmtMoney = (n, currency="$") => {
+    const sign = n < 0 ? "-" : "";
+    n = Math.abs(n);
+    if (n >= 1e6) return `${sign}${currency}${(n/1e6).toFixed(2)}M`;
+    if (n >= 1e3) return `${sign}${currency}${(n/1e3).toFixed(1)}k`;
+    return `${sign}${currency}${n.toFixed(0)}`;
+  };
+
+  const fmtPct = (x, digits=1) => `${(x*100).toFixed(digits)}%`;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  const monthKey = (y, m) => `${y}-${String(m).padStart(2,"0")}`; // m = 1..12
+  const parseMonthKey = (k) => {
+    const [y, mo] = k.split("-").map(Number);
+    return { y, m: mo };
+  };
+  const compareMonthKey = (a, b) => a.localeCompare(b);
+
+  // seeded PRNG for stable demo data
+  function mulberry32(seed){
+    return function(){
+      let t = seed += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+  }
+  const rng = mulberry32(123456);
+
+  function randn(){ // quick-ish normal-ish
+    // Box-Muller
+    let u = 0, v = 0;
+    while (u === 0) u = rng();
+    while (v === 0) v = rng();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+  }
+
+  // ---------- Synthetic dataset ----------
+  const SEGMENTS = [
+    { id:"All", label:"All segments" },
+    { id:"Startup", label:"Startup (20–200 employees)" },
+    { id:"SMB", label:"SMB (200–1,000 employees)" },
+    { id:"MidMarket", label:"Mid-Market (1,000–5,000 employees)" }
+  ];
+
+  // Months: 2024-01 .. 2026-01 (25 months)
+  const MONTHS = [];
+  (function buildMonths(){
+    let y=2024, m=1;
+    for (let i=0;i<25;i++){
+      MONTHS.push(monthKey(y,m));
+      m++;
+      if (m===13){ m=1; y++; }
+    }
+  })();
+
+  // Create monthly metrics per segment
+  const monthly = {}; // monthly[segment][month] = {...}
+  const base = {
+    Startup:   { mrr:  42000, growth: 0.045, churn: 0.025, nrr: 1.08, nps: 40, arpa: 380 },
+    SMB:      { mrr:  88000, growth: 0.035, churn: 0.018, nrr: 1.11, nps: 44, arpa: 920 },
+    MidMarket:{ mrr: 135000, growth: 0.028, churn: 0.012, nrr: 1.14, nps: 48, arpa: 2400 }
+  };
+
+  const EMPLOYEES_BY_SEG = { Startup: 22, SMB: 34, MidMarket: 44 }; // synthetic allocation (not additive to "All")
+  const COMPANY_EMPLOYEES_BASE = 85;
+
+  SEGMENTS.filter(s=>s.id!=="All").forEach(seg=>{
+    monthly[seg.id] = {};
+    let mrr = base[seg.id].mrr;
+    let employees = EMPLOYEES_BY_SEG[seg.id];
+
+    MONTHS.forEach((mo, idx)=>{
+      // add some seasonality and noise
+      const season = 1 + 0.03*Math.sin((idx/12)*Math.PI*2);
+      const growth = base[seg.id].growth + 0.007*randn();
+      const churnRate = clamp(base[seg.id].churn + 0.006*randn(), 0.005, 0.06);
+
+      const prevMRR = mrr;
+      const grossNew = Math.max(0, prevMRR * (growth * season) + 9000*rng()); // new & expansion
+      const churned = Math.max(0, prevMRR * churnRate * (0.85 + 0.3*rng()));  // logo + downgrade
+      mrr = Math.max(0, prevMRR + grossNew - churned);
+
+      const nrr = clamp(base[seg.id].nrr + 0.03*Math.sin(idx/7) + 0.02*randn(), 0.80, 1.40);
+      const nps = clamp(base[seg.id].nps + 7*Math.sin(idx/6) + 5*randn(), 10, 75);
+
+      // ops: expenses + employees move slowly; burn depends on expenses - revenue
+      employees = Math.max(10, Math.round(employees + (rng()<0.25 ? randn()*1.2 : 0)));
+      const rev = mrr;
+      const fixed = seg.id==="MidMarket" ? 290000 : seg.id==="SMB" ? 210000 : 145000;
+      const varCost = (employees * (seg.id==="MidMarket"?12000: seg.id==="SMB"?10500:9000));
+      const opex = fixed + varCost + 25000*(0.6+rng()); // cloud, tools, sales ops etc
+      const burn = Math.max(0, opex - rev);
+
+      monthly[seg.id][mo] = {
+        mrr,
+        new_mrr: grossNew,
+        churn_mrr: churned,
+        churn_rate: churnRate,        // monthly churn rate
+        nrr,                          // net revenue retention (monthly snapshot)
+        nps,
+        employees,
+        opex,
+        burn,
+        cash: 5500000 + (seg.id==="MidMarket"?1500000: seg.id==="SMB"?900000:0) // segment "cash pool" for runway visualization
+      };
+    });
+  });
+
+  // Pipeline dataset (open deals with close month and stage probabilities)
+  const STAGES = [
+    { id:"MQL", label:"MQL", prob: 0.05 },
+    { id:"SQL", label:"SQL", prob: 0.12 },
+    { id:"Discovery", label:"Discovery", prob: 0.25 },
+    { id:"Proposal", label:"Proposal", prob: 0.45 },
+    { id:"Security", label:"Security/Legal", prob: 0.62 },
+    { id:"Commit", label:"Commit", prob: 0.78 }
+  ];
+
+  const deals = [];
+  const dealNames = [
+    "BluePeak Group", "NorthBridge Foods", "Kiteworks Studio", "Arden Logistics", "Horizon Clinics",
+    "Cobalt Retail", "WillowTech", "Greenline Energy", "Cairn Capital", "Saffron Hotels",
+    "Pinecone Media", "SilverDock Shipping", "Beacon University", "Stonewell Manufacturing", "Aster Insurance",
+    "Helio Biotech", "Orchid Telecom", "Vega Construction", "Redwood Aviation", "Nimbus Consulting"
+  ];
+
+  function pick(arr){ return arr[Math.floor(rng()*arr.length)] }
+
+  for (let i=0;i<22;i++){
+    const seg = pick(["Startup","SMB","MidMarket"]);
+    const stage = pick(STAGES);
+    const amount =
+      seg==="Startup" ? (25000 + 90000*rng())
+      : seg==="SMB" ? (60000 + 180000*rng())
+      : (120000 + 420000*rng());
+
+    // close month: skew to later months
+    const closeMonth = MONTHS[Math.floor(clamp((rng()**0.65)*MONTHS.length, 0, MONTHS.length-1))];
+    deals.push({
+      id: "D" + String(i+1).padStart(3,"0"),
+      name: dealNames[i % dealNames.length] + (i>=dealNames.length ? ` (${i-dealNames.length+1})` : ""),
+      segment: seg,
+      stage: stage.id,
+      prob: stage.prob + 0.08*randn(),
+      amount: amount,
+      close_month: closeMonth
+    });
+  }
+
+  // ---------- DOM ----------
+  const startEl = document.getElementById("start");
+  const endEl = document.getElementById("end");
+  const segmentEl = document.getElementById("segment");
+  const applyBtn = document.getElementById("apply");
+  const resetBtn = document.getElementById("reset");
+
+  const kpiRow = document.getElementById("kpiRow");
+  const contextNote = document.getElementById("contextNote");
+
+  const pipelineTableBody = document.querySelector("#pipelineTable tbody");
+  const pipeNote = document.getElementById("pipeNote");
+
+  // Populate segment dropdown
+  segmentEl.innerHTML = SEGMENTS.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
+
+  // Default filter: last 12 months ending at latest month
+  const defaultEnd = MONTHS[MONTHS.length-1];
+  const endIdx = MONTHS.length-1;
+  const defaultStart = MONTHS[Math.max(0, endIdx-11)];
+
+  startEl.value = defaultStart;
+  endEl.value = defaultEnd;
+  segmentEl.value = "All";
+
+  // ---------- Chart setup ----------
+  const chartDefaults = {
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{
+      legend:{ labels:{ color:"rgba(232,238,252,.9)" } },
+      tooltip:{
+        backgroundColor:"rgba(8,12,22,.92)",
+        borderColor:"rgba(255,255,255,.12)",
+        borderWidth:1,
+        titleColor:"#fff",
+        bodyColor:"rgba(232,238,252,.92)"
+      }
+    },
+    scales:{
+      x:{ ticks:{ color:"rgba(169,182,214,.9)" }, grid:{ color:"rgba(255,255,255,.06)" } },
+      y:{ ticks:{ color:"rgba(169,182,214,.9)" }, grid:{ color:"rgba(255,255,255,.06)" } }
+    }
+  };
+
+  let revChart, healthChart, opsChart, pipeChart;
+
+  function makeCharts(){
+    const revCtx = document.getElementById("revChart");
+    const healthCtx = document.getElementById("healthChart");
+    const opsCtx = document.getElementById("opsChart");
+    const pipeCtx = document.getElementById("pipeChart");
+
+    revChart = new Chart(revCtx, {
+      type:"bar",
+      data:{
+        labels:[],
+        datasets:[
+          { label:"New MRR", data:[], stack:"flow" },
+          { label:"Churned MRR", data:[], stack:"flow" },
+          { label:"MRR (end of month)", data:[], type:"line", yAxisID:"y", tension:0.25 }
+        ]
+      },
+      options:{
+        ...chartDefaults,
+        scales:{
+          ...chartDefaults.scales,
+          y:{ ...chartDefaults.scales.y, ticks:{ ...chartDefaults.scales.y.ticks, callback:(v)=>fmtMoney(v) } }
+        }
+      }
+    });
+
+    healthChart = new Chart(healthCtx, {
+      type:"line",
+      data:{
+        labels:[],
+        datasets:[
+          { label:"NRR", data:[], tension:0.25 },
+          { label:"Logo churn (monthly)", data:[], tension:0.25 },
+          { label:"NPS", data:[], tension:0.25, yAxisID:"y2" }
+        ]
+      },
+      options:{
+        ...chartDefaults,
+        scales:{
+          x: chartDefaults.scales.x,
+          y:{
+            ...chartDefaults.scales.y,
+            suggestedMin:0.0,
+            suggestedMax:1.4,
+            ticks:{ ...chartDefaults.scales.y.ticks, callback:(v)=> (v<=2 ? (v===0? "0" : v.toFixed(2)) : v) }
+          },
+          y2:{
+            position:"right",
+            grid:{ drawOnChartArea:false },
+            ticks:{ color:"rgba(169,182,214,.9)" }
+          }
+        }
+      }
+    });
+
+    opsChart = new Chart(opsCtx, {
+      type:"line",
+      data:{
+        labels:[],
+        datasets:[
+          { label:"Burn rate", data:[], tension:0.25 },
+          { label:"Runway (months)", data:[], tension:0.25, yAxisID:"y2" },
+          { label:"Revenue / employee (MRR)", data:[], tension:0.25 }
+        ]
+      },
+      options:{
+        ...chartDefaults,
+        scales:{
+          x: chartDefaults.scales.x,
+          y:{
+            ...chartDefaults.scales.y,
+            ticks:{ ...chartDefaults.scales.y.ticks, callback:(v)=>fmtMoney(v) }
+          },
+          y2:{
+            position:"right",
+            grid:{ drawOnChartArea:false },
+            ticks:{ color:"rgba(169,182,214,.9)", callback:(v)=>v.toFixed(0) }
+          }
+        }
+      }
+    });
+
+    pipeChart = new Chart(pipeCtx, {
+      type:"bar",
+      data:{
+        labels:[],
+        datasets:[
+          { label:"Funnel count", data:[] },
+          { label:"Win rate (by stage)", data:[], type:"line", yAxisID:"y2", tension:0.25 }
+        ]
+      },
+      options:{
+        ...chartDefaults,
+        scales:{
+          x: chartDefaults.scales.x,
+          y:{ ...chartDefaults.scales.y, ticks:{ ...chartDefaults.scales.y.ticks, callback:(v)=>v.toFixed(0) } },
+          y2:{
+            position:"right",
+            grid:{ drawOnChartArea:false },
+            suggestedMin:0,
+            suggestedMax:1,
+            ticks:{ color:"rgba(169,182,214,.9)", callback:(v)=>fmtPct(v,0) }
+          }
+        }
+      }
+    });
+  }
+
+  // ---------- Data aggregation ----------
+  function getMonthsInRange(startKey, endKey){
+    const s = MONTHS.indexOf(startKey);
+    const e = MONTHS.indexOf(endKey);
+    const a = Math.min(s,e);
+    const b = Math.max(s,e);
+    return MONTHS.slice(a, b+1);
+  }
+
+  function aggMonthlyForSegment(segId, monthKeys){
+    // returns array of objects per month with aggregated values across segments (or single)
+    const segments = segId==="All" ? ["Startup","SMB","MidMarket"] : [segId];
+
+    return monthKeys.map(mo=>{
+      let sum = {
+        mrr:0, new_mrr:0, churn_mrr:0,
+        churn_rate:0, nrr:0, nps:0,
+        employees:0, opex:0, burn:0, cash:0
+      };
+
+      segments.forEach(s=>{
+        const row = monthly[s][mo];
+        sum.mrr += row.mrr;
+        sum.new_mrr += row.new_mrr;
+        sum.churn_mrr += row.churn_mrr;
+        sum.opex += row.opex;
+        sum.burn += row.burn;
+
+        // for rates, use weighted-ish approach by mrr (or employee count)
+        sum.churn_rate += row.churn_rate * row.mrr;
+        sum.nrr += row.nrr * row.mrr;
+        sum.nps += row.nps * row.mrr;
+
+        sum.employees += row.employees;
+        sum.cash += row.cash;
+      });
+
+      const mrrWeight = Math.max(1, sum.mrr);
+      sum.churn_rate = sum.churn_rate / mrrWeight;
+      sum.nrr = sum.nrr / mrrWeight;
+      sum.nps = sum.nps / mrrWeight;
+
+      // runway months = cash / burn (monthly)
+      sum.runway = sum.burn > 0 ? (sum.cash / sum.burn) : 999;
+      sum.rev_per_employee = sum.employees > 0 ? (sum.mrr / sum.employees) : 0;
+
+      return { month: mo, ...sum };
+    });
+  }
+
+  function calcKpis(series){
+    // series: array over months
+    const last = series[series.length-1];
+    const prev = series.length > 1 ? series[series.length-2] : last;
+
+    const mrr = last.mrr;
+    const arr = mrr * 12;
+
+    const newRev = last.new_mrr;
+    const churnRev = last.churn_mrr;
+    const netNew = newRev - churnRev;
+
+    const nrr = last.nrr; // snapshot
+    const churnRate = last.churn_rate;
+    const nps = last.nps;
+
+    const burn = last.burn;
+    const runway = last.runway;
+    const rpe = last.rev_per_employee;
+
+    const mrrDelta = prev.mrr > 0 ? (mrr - prev.mrr)/prev.mrr : 0;
+    const npsDelta = (nps - prev.nps);
+    const churnDelta = (churnRate - prev.churn_rate);
+
+    return {
+      mrr, arr, newRev, churnRev, netNew,
+      nrr, churnRate, nps,
+      burn, runway, rpe,
+      mrrDelta, npsDelta, churnDelta
+    };
+  }
+
+  // ---------- Pipeline / funnel ----------
+  function dealsInRange(segId, monthKeys){
+    const minM = monthKeys[0];
+    const maxM = monthKeys[monthKeys.length-1];
+    const segments = segId==="All" ? ["Startup","SMB","MidMarket"] : [segId];
+    return deals
+      .filter(d => segments.includes(d.segment))
+      .filter(d => compareMonthKey(d.close_month, minM) >= 0 && compareMonthKey(d.close_month, maxM) <= 0)
+      .map(d => ({
+        ...d,
+        prob: clamp(d.prob, 0.02, 0.95),
+        weighted: d.amount * clamp(d.prob, 0.02, 0.95)
+      }));
+  }
+
+  function funnelFromDeals(dealsArr){
+    const byStage = {};
+    STAGES.forEach(s => byStage[s.id] = { count:0, amount:0, weighted:0, avgProb:0 });
+
+    dealsArr.forEach(d=>{
+      const s = byStage[d.stage];
+      if (!s) return;
+      s.count += 1;
+      s.amount += d.amount;
+      s.weighted += d.weighted;
+      s.avgProb += d.prob;
+    });
+
+    const labels = STAGES.map(s=>s.label);
+    const counts = STAGES.map(s=>{
+      const x = byStage[s.id];
+      return x.count;
+    });
+
+    // "win rate" proxy per stage:
+    // use stage baseline probability blended with observed avg probability (if deals exist)
+    const winRates = STAGES.map(s=>{
+      const x = byStage[s.id];
+      const obs = x.count ? (x.avgProb / x.count) : s.prob;
+      return clamp(0.65*s.prob + 0.35*obs, 0, 1);
+    });
+
+    const totals = {
+      openDeals: dealsArr.length,
+      pipe: dealsArr.reduce((a,d)=>a+d.amount,0),
+      weighted: dealsArr.reduce((a,d)=>a+d.weighted,0)
+    };
+
+    return { labels, counts, winRates, totals };
+  }
+
+  // ---------- Rendering ----------
+  function renderKpis(k){
+    const mkMetric = (title, value, deltaText, deltaKind) => {
+      const kindClass = deltaKind==="good" ? "good" : deltaKind==="bad" ? "bad" : "warn";
+      return `
+        <div class="metric">
+          <div class="k">${title}</div>
+          <div class="v">${value}</div>
+          <div class="delta">
+            <span class="pill ${kindClass}">${deltaText}</span>
+          </div>
+        </div>
+      `;
+    };
+
+    const mrrDeltaKind = k.mrrDelta >= 0.01 ? "good" : k.mrrDelta <= -0.01 ? "bad" : "warn";
+    const churnDeltaKind = k.churnDelta <= -0.002 ? "good" : k.churnDelta >= 0.002 ? "bad" : "warn";
+    const npsDeltaKind = k.npsDelta >= 2 ? "good" : k.npsDelta <= -2 ? "bad" : "warn";
+
+    kpiRow.innerHTML = [
+      mkMetric("MRR", fmtMoney(k.mrr), `MoM ${fmtPct(k.mrrDelta,1)}`, mrrDeltaKind),
+      mkMetric("ARR", fmtMoney(k.arr), `MRR × 12`, "warn"),
+      mkMetric("Net New MRR", fmtMoney(k.netNew), `New ${fmtMoney(k.newRev)} | Churn ${fmtMoney(k.churnRev)}`, (k.netNew>=0?"good":"bad")),
+      mkMetric("NRR", fmtPct(k.nrr-1,1).replace("-", "−").replace("%","%") + " over 100%", `NRR ${(k.nrr*100).toFixed(0)}%`, (k.nrr>=1.10?"good":k.nrr<1.00?"bad":"warn")),
+      mkMetric("Churn (monthly)", fmtPct(k.churnRate,2), `Δ ${fmtPct(k.churnDelta,2)}`, churnDeltaKind),
+      mkMetric("NPS", `${k.nps.toFixed(0)}`, `Δ ${k.npsDelta>=0?"+":""}${k.npsDelta.toFixed(0)}`, npsDeltaKind),
+      mkMetric("Burn rate", fmtMoney(k.burn), `Monthly opex gap`, (k.burn<=0 ? "good" : "warn")),
+      mkMetric("Runway", (k.runway>=999 ? "∞" : `${k.runway.toFixed(1)} mo`), `Cash ÷ burn`, (k.runway>=18?"good":k.runway<9?"bad":"warn")),
+      mkMetric("Revenue / employee", fmtMoney(k.rpe), `MRR ÷ headcount`, (k.rpe>=2500?"good":k.rpe<1500?"bad":"warn"))
+    ].join("");
+  }
+
+  function renderRevenueChart(series){
+    const labels = series.map(x => x.month);
+    const newMRR = series.map(x => x.new_mrr);
+    const churnMRR = series.map(x => -x.churn_mrr); // negative for stacked visual
+    const mrr = series.map(x => x.mrr);
+
+    revChart.data.labels = labels;
+    revChart.data.datasets[0].data = newMRR;
+    revChart.data.datasets[1].data = churnMRR;
+    revChart.data.datasets[2].data = mrr;
+
+    revChart.options.plugins.tooltip.callbacks = {
+      label: (ctx) => {
+        const val = ctx.parsed.y;
+        if (ctx.dataset.label.includes("Churn")) return `${ctx.dataset.label}: ${fmtMoney(Math.abs(val))}`;
+        if (ctx.dataset.label.includes("New")) return `${ctx.dataset.label}: ${fmtMoney(val)}`;
+        return `${ctx.dataset.label}: ${fmtMoney(val)}`;
+      }
+    };
+    revChart.update();
+  }
+
+  function renderHealthChart(series){
+    const labels = series.map(x => x.month);
+    const nrr = series.map(x => x.nrr);
+    const churn = series.map(x => x.churn_rate);
+    const nps = series.map(x => x.nps);
+
+    healthChart.data.labels = labels;
+    healthChart.data.datasets[0].data = nrr;
+    healthChart.data.datasets[1].data = churn;
+    healthChart.data.datasets[2].data = nps;
+    healthChart.update();
+  }
+
+  function renderOpsChart(series){
+    const labels = series.map(x => x.month);
+    const burn = series.map(x => x.burn);
+    const runway = series.map(x => Math.min(36, x.runway)); // cap for chart readability
+    const rpe = series.map(x => x.rev_per_employee);
+
+    opsChart.data.labels = labels;
+    opsChart.data.datasets[0].data = burn;
+    opsChart.data.datasets[1].data = runway;
+    opsChart.data.datasets[2].data = rpe;
+    opsChart.update();
+  }
+
+  function renderPipelineChartsAndTable(dealsArr){
+    const funnel = funnelFromDeals(dealsArr);
+
+    pipeChart.data.labels = funnel.labels;
+    pipeChart.data.datasets[0].data = funnel.counts;
+    pipeChart.data.datasets[1].data = funnel.winRates;
+    pipeChart.update();
+
+    // table
+    const stageLabel = (id) => (STAGES.find(s=>s.id===id)?.label || id);
+    const segLabel = (id) => (SEGMENTS.find(s=>s.id===id)?.label || id);
+
+    const sorted = [...dealsArr].sort((a,b)=>{
+      // sort by close month then weighted desc
+      const cm = compareMonthKey(a.close_month, b.close_month);
+      if (cm !== 0) return cm;
+      return b.weighted - a.weighted;
+    });
+
+    pipelineTableBody.innerHTML = sorted.map(d=>{
+      const probPct = (d.prob*100);
+      const pillClass = probPct>=70 ? "good" : probPct<=25 ? "bad" : "warn";
+      return `
+        <tr>
+          <td>
+            <div style="display:flex; flex-direction:column; gap:2px;">
+              <strong>${escapeHtml(d.name)}</strong>
+              <span class="muted" style="font-family:var(--mono); font-size:10px;">${d.id}</span>
+            </div>
+          </td>
+          <td>${escapeHtml(segLabel(d.segment))}</td>
+          <td><span class="badge"><span class="dot"></span>${escapeHtml(stageLabel(d.stage))}</span></td>
+          <td class="right">${fmtMoney(d.amount)}</td>
+          <td class="right"><span class="pill ${pillClass}">${probPct.toFixed(0)}%</span></td>
+          <td class="right">${fmtMoney(d.weighted)}</td>
+          <td>${d.close_month}</td>
+        </tr>
+      `;
+    }).join("") || `
+      <tr><td colspan="7" class="muted">No open deals in the selected range.</td></tr>
+    `;
+
+    pipeNote.innerHTML = `
+      <span class="badge"><span class="dot"></span>Open deals: <strong>${funnel.totals.openDeals}</strong></span>
+      &nbsp;&nbsp;
+      <span class="badge"><span class="dot"></span>Pipeline: <strong>${fmtMoney(funnel.totals.pipe)}</strong></span>
+      &nbsp;&nbsp;
+      <span class="badge"><span class="dot"></span>Weighted: <strong>${fmtMoney(funnel.totals.weighted)}</strong></span>
+    `;
+  }
+
+  function escapeHtml(s){
+    return String(s)
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function update(){
+    const start = startEl.value || defaultStart;
+    const end = endEl.value || defaultEnd;
+    const seg = segmentEl.value || "All";
+    const monthKeys = getMonthsInRange(start, end);
+
+    const series = aggMonthlyForSegment(seg, monthKeys);
+    const kpis = calcKpis(series);
+
+    renderKpis(kpis);
+    renderRevenueChart(series);
+    renderHealthChart(series);
+    renderOpsChart(series);
+
+    const dealsArr = dealsInRange(seg, monthKeys);
+    renderPipelineChartsAndTable(dealsArr);
+
+    // context note
+    const segText = SEGMENTS.find(s=>s.id===seg)?.label || seg;
+    contextNote.innerHTML = `
+      Filter context:
+      <span class="badge"><span class="dot"></span>${escapeHtml(segText)}</span>
+      <span class="badge"><span class="dot"></span>${monthKeys[0]} → ${monthKeys[monthKeys.length-1]} (${monthKeys.length} months)</span>
+      <span class="badge"><span class="dot"></span>ARR is computed as end-of-period MRR × 12</span>
+      <span class="badge"><span class="dot"></span>Runway is computed as cash ÷ burn (synthetic cash pool)</span>
+    `;
+  }
+
+  // ---------- Events ----------
+  applyBtn.addEventListener("click", update);
+  resetBtn.addEventListener("click", () => {
+    startEl.value = defaultStart;
+    endEl.value = defaultEnd;
+    segmentEl.value = "All";
+    update();
+  });
+
+  // Keep start <= end UX (soft)
+  startEl.addEventListener("change", () => {
+    if (startEl.value && endEl.value && startEl.value > endEl.value){
+      endEl.value = startEl.value;
+    }
+  });
+  endEl.addEventListener("change", () => {
+    if (startEl.value && endEl.value && endEl.value < startEl.value){
+      startEl.value = endEl.value;
+    }
+  });
+
+  // ---------- Boot ----------
+  makeCharts();
+  update();
+
+})();
+</script>
+</body>
+</html>
